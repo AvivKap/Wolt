@@ -1,10 +1,12 @@
 import errors
+from collections import defaultdict
+from typing import Optional
 
 
 class Graph:
     def __init__(self):
         self.locations_list = []
-        self.roads_list = []
+        self.roads_dict = {}
         self.blocked_roads = []
 
     def add_location(self, name: str) -> None:
@@ -27,8 +29,7 @@ class Graph:
             raise errors.NegativeDistanceError(
                 f"The distance must be non-negative!"
             )
-        self.roads_list.append({"source": source,
-                                "destination": destination, "distance": distance})
+        self.roads_dict[(source, destination)] = distance
 
     def remove_road(self, source: str, destination: str) -> None:
         if source not in self.locations_list:
@@ -39,37 +40,77 @@ class Graph:
             raise errors.LocationDoesNotExistError(
                 f"Location '{destination}' does not exist."
             )
-        # List comprehension to only keep roads where the source or destination is different from the requested road
-        self.roads_list = [
-            road for road in self.roads_list
-            if not (
-                    road["source"] == source
-                    and road["destination"] == destination
-            )
-        ]
+        del self.roads_dict[(source, destination)]
 
     def get_neighbors(self, source: str) -> list:
         to_return = []
-        for road in self.roads_list:
-            # check inf the source is the same and checking for duplicates in the neighbros
-            if road["source"] == source \
-                    and road["destination"] not in to_return:
-                to_return.append(road["destination"])
+        for road in self.roads_dict:
+            road_source = road[0]
+            road_dest = road[1]
+            if road_source == source \
+                    and road_dest not in to_return \
+                    and (road_source, road_dest) not in self.blocked_roads:
+                to_return.append(road_dest)
         return to_return
 
     def block_road(self, source: str, destination: str) -> None:
         self.blocked_roads.append(
-            {"source": source, "destination": destination}
+            (source, destination)
         )
 
     def unblock_road(self, source: str, destination: str) -> None:
-        self.blocked_roads = [
-            road for road in self.roads_list
-            if not (
-                    road["source"] == source
-                    and road["destination"] == destination
-            )
-        ]
+       self.blocked_roads.remove((source, destination))
+
+
+class PathFinder:
+
+    def __init__(self, road_network: Graph):
+        self.roads = road_network
+
+    def closest_unvisited_node(
+            self, distances: dict, unvisited: list
+    ) -> Optional[str]:
+        """This function gives us the node with the lowest distance that we haven't yet visited"""
+        return min(
+            unvisited,
+            key=lambda node: distances[node],
+            default=None
+        )
+
+    def dijkstra(self, source: str) -> defaultdict:
+        """This function calculates Dijkstra algorithm"""
+        distances = defaultdict(lambda: float("inf"))  # Creating a dict with default value of infinity.
+        distances[source] = 0
+        predcessors = {}
+
+        unvisited = set(self.roads.locations_dict)  # Setting unvisited as the set of all the nodes in the network.
+        while unvisited:  # Running as long as there are unvisited nodes.
+            u = self.closest_unvisited_node(distances, unvisited)  # Finding the closest node that is unvisited
+            if distances[u] == float("inf"):
+                break
+
+            unvisited.remove(u)
+            neighbors = self.roads.get_neighbors(u)
+            # Finding all the unvisited neighbors of u
+            unvisited_neighbors = unvisited.intersection(neighbors)
+            for v in unvisited_neighbors:
+                new_distance = distances[u] + self.roads.roads_dict[(u, v)]
+                if new_distance < distances[v]:
+                    distances[v] = new_distance
+                    predcessors[v] = u
+        return distances, predcessors
+
+    def shortest_path(self, start: str, end: str) -> list:
+        preds = self.dijkstra(start)[1]
+        shortest_path = [end]
+        current_parent = end
+        while current_parent != start:
+            # Reconstruct the path
+            current_parent = preds[current_parent]
+            shortest_path.append(current_parent)
+        return shortest_path.reverse() # Reversing the list to show the correct order.
+    def shortest_distance(self, start: str, end: str) -> int:
+        return self.dijkstra(start)[0][end]
 
 
 def print_hi(name):
