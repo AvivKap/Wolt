@@ -8,7 +8,7 @@ class LocationExistsError(Exception):
     pass
 
 
-class LocationDoesNotExistError(Exception)
+class LocationDoesNotExistError(Exception):
     """Raised when a location does no exist"""
 
     pass
