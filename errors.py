@@ -2,10 +2,12 @@
 In this file there are custom errors
 """
 
+
 class LocationExistsError(Exception):
     """Raised when a location already exists."""
 
     pass
+
 
 
 class LocationDoesNotExistError(Exception):
@@ -13,12 +15,32 @@ class LocationDoesNotExistError(Exception):
 
     pass
 
+
 class RoadNotExistError(Exception):
     """Raised when a road does not exist"""
 
     pass
 
+
 class NegativeDistanceError(Exception):
     """Raised when distance entered is negative"""
 
     pass
+
+
+class NoPathError(Exception):
+    """Raised when there is no path between two points"""
+
+    pass
+
+class BlockError(Exception):
+    """Raised if a road can not be blocked or unblocked"""
+
+    pass
+
+
+class NoDriverError(Exception):
+    """Raised if there is no available driver"""
+
+    pass
+
