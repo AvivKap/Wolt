@@ -190,7 +190,7 @@ class Dispatcher:
 
 
 def main() -> None:
-    """Simulate a delivery dispatch system."""
+    """Simulate a delivery dispatch system!!!"""
     graph = Graph()
 
     # Create locations.
