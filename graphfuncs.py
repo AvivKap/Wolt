@@ -63,10 +63,15 @@ class Graph:
             self.blocked_roads.append(
                 (source, destination)
             )
-        else:
-            raise  errors.BlockError(
-                "The road does not exist or is already blocked"
+        elif (source, destination) not in self.roads_dict.keys():
+            raise errors.BlockError(
+                f"The road does not exist"
             )
+        else:
+            raise errors.BlockError(
+                "The road is already Blocked"
+            )
+
 
     def unblock_road(self, source: str, destination: str) -> None:
         if (source, destination) in self.roads_dict.keys() \

@@ -27,10 +27,17 @@ class Driver:
     def assign_request(self, request: DeliveryRequest):
         self.available = False
         self.assigned_requests[request.request_id] = request
+        request.status = "assigned"
 
     def complete_request(self, request_id):
+        if request_id not in self.assigned_requests.keys():
+            raise errors.NoRequestError(
+                f"This request does not exist"
+            )
         self.available = True
+        self.assigned_requests[request_id].status = "completed"
         del self.assigned_requests[request_id]
+
 
     def move_to(self, location: str):
         self.current_location = location
@@ -40,7 +47,6 @@ class Dispatcher:
     def __init__(
             self, drivers: list[Driver], road_network: graphfuncs.Graph
     ):
-        self.active_requests = {}
         self.drivers = drivers
         self.road_network = road_network
         self.path_finder = graphfuncs.PathFinder(self.road_network)
@@ -51,9 +57,13 @@ class Dispatcher:
         closest_distance = float("inf")
         for driver in self.drivers:
             if driver.available:  # Checking if the driver is available.
-                driver_distance = self.path_finder.shortest_distance(
-                    driver.current_location, request.pickup_location
-                )
+                try:
+                    driver_distance = self.path_finder.shortest_distance(
+                        driver.current_location, request.pickup_location
+                    )
+                except errors.NoPathError:
+                    continue
+
                 if driver_distance < closest_distance:
                     closest_driver = driver
                     closest_distance = driver_distance
@@ -77,4 +87,4 @@ class Dispatcher:
 
     def get_driver_assignment(self, driver_id):
         driver = next((driver for driver in self.drivers if driver.driver_id == driver_id), None)
-        return driver
+        return driver.assigned_requests

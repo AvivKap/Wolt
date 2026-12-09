@@ -22,7 +22,7 @@ def main() -> None:
 
     # Create drivers.
     driver1 = woltsys.Driver(1, "Driver 1", "A")
-    driver2 = woltsys.Driver(2, "Driver 2", "C")
+    driver2 = woltsys.Driver(2, "Driver 2", "D")
 
     drivers = [driver1, driver2]
 

@@ -39,6 +39,12 @@ class BlockError(Exception):
     pass
 
 
+class NoRequestError(Exception):
+    """Raised when a request does not exist"""
+
+    pass
+
+
 class NoDriverError(Exception):
     """Raised if there is no available driver"""
 
