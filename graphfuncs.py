@@ -29,6 +29,10 @@ class Graph:
             raise errors.NegativeDistanceError(
                 f"The distance must be positive!"
             )
+        if (source, destination) in self.roads_dict.key:
+            raise errors.RoadExistError(
+                "Road already exists"
+            )
         self.roads_dict[(source, destination)] = distance
 
     def remove_road(self, source: str, destination: str) -> None:
@@ -47,6 +51,10 @@ class Graph:
         del self.roads_dict[(source, destination)]
 
     def get_neighbors(self, source: str) -> list:
+        if source not in self.locations_list:
+            raise errors.LocationDoesNotExistError(
+                "Location does not exist"
+            )
         to_return = []
         for road in self.roads_dict:
             road_source = road[0]
@@ -143,4 +151,9 @@ class PathFinder:
         return shortest_path  # Reversing the list to show the correct order.
 
     def shortest_distance(self, start: str, end: str) -> int:
+        if start not in self.roads.locations_list or \
+                end not in self.roads.locations_list:
+            raise errors.LocationDoesNotExistError(
+                f"{start} or {end} don't exist"
+            )
         return self.dijkstra(start)[0][end]

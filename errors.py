@@ -9,6 +9,12 @@ class LocationExistsError(Exception):
     pass
 
 
+class RoadExistError(Exception):
+    """Raised when trying to create an already existing road"""
+
+    pass
+
+
 
 class LocationDoesNotExistError(Exception):
     """Raised when a location does no exist"""
