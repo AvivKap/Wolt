@@ -15,6 +15,9 @@ class RoadExistError(Exception):
     pass
 
 
+class RequestError(Exception):
+    """Raised when there is an error with a request"""
+
 
 class LocationDoesNotExistError(Exception):
     """Raised when a location does no exist"""

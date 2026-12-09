@@ -29,7 +29,7 @@ class Graph:
             raise errors.NegativeDistanceError(
                 f"The distance must be positive!"
             )
-        if (source, destination) in self.roads_dict.key:
+        if (source, destination) in self.roads_dict.keys():
             raise errors.RoadExistError(
                 "Road already exists"
             )
@@ -45,10 +45,13 @@ class Graph:
                 f"Location '{destination}' does not exist."
             )
         if (source, destination) not in self.roads_dict.keys():
-            raise  errors.RoadNotExistError(
+            raise errors.RoadNotExistError(
                 f"a road between {source} and {destination} does not exist"
             )
         del self.roads_dict[(source, destination)]
+        if (source, destination) in self.blocked_roads:
+            self.blocked_roads.remove((source, destination))
+
 
     def get_neighbors(self, source: str) -> list:
         if source not in self.locations_list:
@@ -80,7 +83,6 @@ class Graph:
                 "The road is already Blocked"
             )
 
-
     def unblock_road(self, source: str, destination: str) -> None:
         if (source, destination) in self.roads_dict.keys() \
                 and (source, destination) in self.blocked_roads:
@@ -110,11 +112,11 @@ class PathFinder:
         """This function calculates Dijkstra algorithm"""
         distances = defaultdict(lambda: float("inf"))  # Creating a dict with default value of infinity.
         distances[source] = 0
-        predcessors = {}
+        predecessors = {}
 
         unvisited = set(self.roads.locations_list)  # Setting unvisited as the set of all the nodes in the network.
         while unvisited:  # Running as long as there are unvisited nodes.
-            u = self.closest_unvisited_node(distances, unvisited)  # Finding the closest node that is unvisited
+            u = self.closest_unvisited_node(distances, list(unvisited))  # Finding the closest node that is unvisited
             if distances[u] == float("inf"):
                 break
 
@@ -126,8 +128,8 @@ class PathFinder:
                 new_distance = distances[u] + self.roads.roads_dict[(u, v)]
                 if new_distance < distances[v]:
                     distances[v] = new_distance
-                    predcessors[v] = u
-        return distances, predcessors
+                    predecessors[v] = u
+        return distances, predecessors
 
     def shortest_path(self, start: str, end: str) -> list:
         if start not in self.roads.locations_list \
@@ -156,4 +158,10 @@ class PathFinder:
             raise errors.LocationDoesNotExistError(
                 f"{start} or {end} don't exist"
             )
-        return self.dijkstra(start)[0][end]
+        distance = self.dijkstra(start)[0][end]
+        if distance == float("inf"):
+            raise errors.NoPathError(
+                f"No path exsts between {start} and {end}"
+            )
+        else:
+            return distance
