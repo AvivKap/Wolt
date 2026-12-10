@@ -118,12 +118,6 @@ def assign_request(request_id: int) -> dict:
 
     request = delivery_requests[request_id]
 
-    if request.status != "pending":
-        raise HTTPException(
-            status_code=409,
-            detail="Request is not pending.",
-        )
-
     try:
         dispatcher.assign_request(request)
 
