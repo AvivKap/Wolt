@@ -96,4 +96,8 @@ class Dispatcher:
     def get_driver_assignment(self, driver_id):
         # Uses list comprehension that finds all the assignments with the correct drive
         driver = next((driver for driver in self.drivers if driver.driver_id == driver_id), None)
+        if driver is None:
+            raise errors.NoDriverError(
+                "this driver does not exist"
+            )
         return driver.assigned_requests

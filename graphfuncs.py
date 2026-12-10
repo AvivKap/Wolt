@@ -87,9 +87,13 @@ class Graph:
         if (source, destination) in self.roads_dict.keys() \
                 and (source, destination) in self.blocked_roads:
             self.blocked_roads.remove((source, destination))
-        else:
+        elif (source, destination) not in self.roads_dict.keys():
             raise errors.BlockError(
-                "The road does not exist or is not blocked"
+                "The road does not exist"
+            )
+        else:
+            raise  errors.BlockError(
+                "The road is not blocked"
             )
 
 
