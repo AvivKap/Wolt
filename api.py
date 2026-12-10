@@ -124,6 +124,9 @@ def assign_request(request_id: int) -> dict:
     except errors.NoPathError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
+    except errors.RequestError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+
     assigned_driver = next(
         (
             driver for driver in drivers
